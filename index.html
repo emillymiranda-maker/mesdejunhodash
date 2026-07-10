@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panorama de Performance · Social Media · Junho 2026 · V4 Colli &amp; Co</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  :root{
+    --ink:#0a0a0a; --red:#dc2626; --red-bright:#ef4444; --red-deep:#991b1b;
+    --snow:#f6f5f3; --snow-2:#eceae6; --line:#e3e0db;
+    --muted:#6b6b6b; --muted-dark:#9a9a9a; --white:#ffffff; --green:#16a34a; --amber:#d97706;
+    --font:'Inter','Helvetica Neue',Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:var(--font);background:#000;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased;}
+  #viewport{position:fixed;inset:0;overflow:hidden;background:#000;}
+  #deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(1);transform-origin:center center;}
+  .slide{position:absolute;inset:0;width:1600px;height:900px;opacity:0;visibility:hidden;transition:opacity .45s ease;overflow:hidden;display:flex;}
+  .slide.active{opacity:1;visibility:visible;}
+  #progress{position:fixed;top:0;left:0;height:4px;background:var(--red);z-index:60;transition:width .45s ease;box-shadow:0 0 12px rgba(220,38,38,.6);}
+  #nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);}
+  .nav-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;}
+  .nav-btn:hover{background:var(--red);border-color:var(--red);}
+  #dots{display:flex;gap:6px;align-items:center;}
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer;transition:.2s;}
+  .dot.on{background:var(--red-bright);width:20px;border-radius:4px;}
+  #counter{color:#fff;font-size:12px;font-weight:600;letter-spacing:.04em;min-width:52px;text-align:center;}
+  .pad{padding:70px 90px;width:100%;height:100%;display:flex;flex-direction:column;}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;}
+  .kicker .bar{width:34px;height:3px;background:var(--red);border-radius:2px;}
+  .logo-badge{background:#fff;border-radius:12px;padding:9px 12px;display:inline-flex;box-shadow:0 6px 22px rgba(0,0,0,.28);}
+  .logo-badge img{height:34px;display:block;}
+  .foot{position:absolute;bottom:32px;left:90px;right:90px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.03em;}
+  .src{font-size:12px;font-weight:600;color:var(--muted-dark);letter-spacing:.02em;}
+  .bg-dark{background:radial-gradient(1200px 700px at 78% -10%,rgba(220,38,38,.20),transparent 60%),linear-gradient(160deg,#0c0c0c,#141414);color:#fff;}
+  .bg-red{background:radial-gradient(1000px 700px at 15% 120%,rgba(0,0,0,.35),transparent 55%),linear-gradient(150deg,var(--red),var(--red-deep));color:#fff;}
+  .bg-light{background:linear-gradient(160deg,var(--snow),var(--snow-2));color:var(--ink);}
+  .bg-white{background:var(--white);color:var(--ink);}
+  .title{font-weight:800;line-height:1.02;letter-spacing:-.02em;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+  .card{border-radius:20px;padding:28px 26px;position:relative;overflow:hidden;}
+  .card.on-light{background:#fff;border:1px solid var(--line);box-shadow:0 14px 38px rgba(0,0,0,.06);}
+  .card.on-dark{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
+  .stat{font-weight:800;line-height:1;letter-spacing:-.03em;}
+  .cap{color:var(--muted);font-weight:600;font-size:15px;line-height:1.35;}
+  .card.on-dark .cap{color:var(--muted-dark);}
+  .ic{width:24px;height:24px;stroke:#dc2626;stroke-width:2;fill:none;flex:none;}
+  .delta{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:15px;padding:5px 11px;border-radius:999px;}
+  .delta.up{color:#16a34a;background:rgba(22,163,74,.12);}
+  .delta.up.ondk{color:#4ade80;background:rgba(34,197,94,.16);}
+  .delta.soft{color:#8a8a8a;background:rgba(138,138,138,.14);}
+  .delta.soft.ondk{color:#cbd5e1;background:rgba(203,213,225,.12);}
+  .barrow{display:grid;grid-template-columns:150px 1fr 96px;align-items:center;gap:16px;margin-bottom:13px;}
+  .barrow .lbl{font-weight:700;font-size:16px;}
+  .track{height:24px;background:var(--snow-2);border-radius:7px;overflow:hidden;}
+  .track.ondk{background:rgba(255,255,255,.12);}
+  .fill{height:100%;border-radius:7px;}
+  .barrow .val{font-weight:800;font-size:15px;text-align:right;}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--muted);}
+  .sw{width:12px;height:12px;border-radius:3px;}
+  .cc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.05);display:flex;flex-direction:column;}
+  .cc .cname{font-weight:800;font-size:18px;letter-spacing:-.01em;}
+  .cc .cseg{font-size:12px;color:var(--muted-dark);font-weight:600;margin-top:2px;}
+  .cc .cnum{font-weight:800;font-size:34px;letter-spacing:-.02em;margin-top:14px;color:var(--red);}
+  .cc .cmet{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px;line-height:1.3;}
+  body.print #viewport{position:static;overflow:visible;background:#fff;}
+  body.print #deck{position:static;transform:none;width:1600px;height:auto;left:0;top:0;}
+  body.print .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;break-after:page;display:flex;}
+  body.print #progress,body.print #nav{display:none;}
+  @page{size:1600px 900px;margin:0;}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport">
+  <div id="deck">
+
+    <!-- 1 CAPA -->
+    <section class="slide bg-dark active">
+      <div class="pad">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div class="kicker" style="color:#fff;"><span class="bar"></span>Panorama de Performance · Social Media</div>
+          <div class="logo-badge"><img src="assets/logov4.webp" alt="V4 Colli &amp; Co"></div>
+        </div>
+        <div style="margin-top:auto;margin-bottom:auto;">
+          <div style="font-size:22px;font-weight:700;color:var(--red-bright);margin-bottom:14px;">EMILLY MIRANDA · GESTÃO DE 9 CONTAS</div>
+          <h1 class="title" style="font-size:104px;">Junho em números:</h1>
+          <h1 class="title" style="font-size:104px;color:var(--red-bright);margin-top:4px;">3,4 milhões de views.</h1>
+          <p style="font-size:23px;color:var(--muted-dark);max-width:1080px;margin-top:28px;font-weight:500;line-height:1.5;">
+            Visão consolidada da carteira de social media em junho de 2026 — nove clientes, três canais (Instagram, Facebook e LinkedIn), calendário editorial e relatório de performance para cada um.</p>
+        </div>
+        <div class="foot" style="color:var(--muted-dark);">
+          <span>V4 COLLI &amp; CO · SOCIAL MEDIA</span><span>PERÍODO: 01–30 JUNHO 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 VISÃO GERAL DA CARTEIRA -->
+    <section class="slide bg-light">
+      <div class="pad">
+        <div class="kicker" style="color:var(--red);"><span class="bar"></span>Visão geral · a carteira em junho</div>
+        <h2 class="title" style="font-size:52px;margin-top:16px;">O que a carteira entregou no mês</h2>
+        <div style="flex:1;display:flex;align-items:center;">
+        <div class="grid4" style="width:100%;">
+          <div class="card on-light">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div class="stat" style="font-size:56px;margin-top:20px;">9</div>
+            <div class="cap" style="margin-top:14px;">Clientes ativos com relatório mensal</div>
+          </div>
+          <div class="card on-light">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <div class="stat" style="font-size:56px;margin-top:20px;">3,4 mi</div>
+            <div class="cap" style="margin-top:14px;">Visualizações somadas no mês</div>
+          </div>
+          <div class="card on-light">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-7"/><path d="M20 8h-4M20 8v4"/></svg>
+            <div class="stat" style="font-size:56px;margin-top:20px;">+250 mil</div>
+            <div class="cap" style="margin-top:14px;">Seguidores na base combinada</div>
+          </div>
+          <div class="card on-light">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <div class="stat" style="font-size:56px;margin-top:20px;">3 canais</div>
+            <div class="cap" style="margin-top:14px;">Instagram · Facebook · LinkedIn</div>
+          </div>
+        </div>
+        </div>
+        <p class="cap" style="font-size:16px;">Para cada um dos 9 clientes: calendário editorial mensal, briefing dos posts e um dashboard de performance de junho — todos entregues no padrão visual V4.</p>
+        <div class="foot"><span class="src">Fonte: dashboards de performance V4 · Instagram + Facebook + LinkedIn Insights · Junho 2026</span><span style="color:var(--muted);">V4 COLLI &amp; CO</span></div>
+      </div>
+    </section>
+
+    <!-- 3 RANKING DE ALCANCE -->
+    <section class="slide bg-dark">
+      <div class="pad">
+        <div class="kicker" style="color:#fff;"><span class="bar"></span>Ranking · visualizações por cliente</div>
+        <h2 class="title" style="font-size:50px;margin-top:14px;">Volume de views por conta</h2>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1180px;">
+          <div class="barrow"><div class="lbl">Oxxy Bike</div><div class="track ondk"><div class="fill" style="width:100%;background:linear-gradient(90deg,#991b1b,#ef4444);"></div></div><div class="val" style="color:#fff;">1,14 mi</div></div>
+          <div class="barrow"><div class="lbl">iBarth</div><div class="track ondk"><div class="fill" style="width:68.5%;background:linear-gradient(90deg,#991b1b,#ef4444);"></div></div><div class="val" style="color:#fff;">780 mil</div></div>
+          <div class="barrow"><div class="lbl">Sigo ERP</div><div class="track ondk"><div class="fill" style="width:58.3%;background:linear-gradient(90deg,#991b1b,#ef4444);"></div></div><div class="val" style="color:#fff;">663 mil</div></div>
+          <div class="barrow"><div class="lbl">iMobile</div><div class="track ondk"><div class="fill" style="width:50.6%;background:linear-gradient(90deg,#991b1b,#ef4444);"></div></div><div class="val" style="color:#fff;">576 mil</div></div>
+          <div class="barrow"><div class="lbl">Oxxy Moto</div><div class="track ondk"><div class="fill" style="width:6.6%;background:#c9c6c2;"></div></div><div class="val" style="color:#fff;">75 mil</div></div>
+          <div class="barrow"><div class="lbl">Aquatro</div><div class="track ondk"><div class="fill" style="width:6.6%;background:#c9c6c2;"></div></div><div class="val" style="color:#fff;">75 mil</div></div>
+          <div class="barrow"><div class="lbl">Visoflex</div><div class="track ondk"><div class="fill" style="width:3.8%;background:#c9c6c2;"></div></div><div class="val" style="color:#fff;">43,6 mil</div></div>
+          <div class="barrow"><div class="lbl">JR Moda</div><div class="track ondk"><div class="fill" style="width:2.4%;background:#c9c6c2;"></div></div><div class="val" style="color:#fff;">27 mil</div></div>
+          <div class="barrow" style="margin-bottom:0;"><div class="lbl">Rpplass</div><div class="track ondk"><div class="fill" style="width:2%;background:#c9c6c2;"></div></div><div class="val" style="color:#fff;">22,7 mil</div></div>
+        </div>
+        <p style="font-size:16px;color:var(--muted-dark);max-width:1180px;">Quatro contas (Oxxy Bike, iBarth, Sigo ERP e iMobile) concentram o grosso do volume, mas cada cliente é lido pelo seu próprio ponto de partida — o que importa é a evolução de cada um, não o tamanho absoluto.</p>
+        <div class="foot"><span class="src" style="color:var(--muted-dark);">Fonte: dashboards de performance · visualizações de conteúdo (30 dias) · Junho 2026</span><span style="color:var(--muted-dark);">V4 COLLI &amp; CO · JUNHO 2026</span></div>
+      </div>
+    </section>
+
+    <!-- 4 DESTAQUES POR CLIENTE -->
+    <section class="slide bg-white">
+      <div class="pad">
+        <div class="kicker" style="color:var(--red);"><span class="bar"></span>Destaque de cada cliente · junho</div>
+        <h2 class="title" style="font-size:44px;margin-top:12px;">O melhor número de cada conta</h2>
+        <div class="grid3" style="margin-top:22px;flex:1;align-content:center;">
+          <div class="cc"><div class="cname">Oxxy Bike</div><div class="cseg">Componentes MTB / Grau · IG</div><div class="cnum">1,14 mi</div><div class="cmet">views (+35,5%) — recorde do perfil, 73% orgânico</div></div>
+          <div class="cc"><div class="cname">iBarth</div><div class="cseg">Apple seminovo · IG</div><div class="cnum">780 mil</div><div class="cmet">views · +779 seguidores · base 88,6 mil</div></div>
+          <div class="cc"><div class="cname">Sigo ERP</div><div class="cseg">ERP construção civil · IG</div><div class="cnum">3,6 mil</div><div class="cmet">cliques no link · 663 mil views somadas</div></div>
+          <div class="cc"><div class="cname">iMobile</div><div class="cseg">Loja tech multi-produto · IG+FB</div><div class="cnum">576 mil</div><div class="cmet">views somadas · base 95,7 mil no IG</div></div>
+          <div class="cc"><div class="cname">Oxxy Moto</div><div class="cseg">Componentes moto · IG</div><div class="cnum">+348%</div><div class="cmet">views (75 mil) · 100% orgânico · +228 seguidores</div></div>
+          <div class="cc"><div class="cname">Aquatro</div><div class="cseg">Suprimentos B2B · IG+FB</div><div class="cnum">463</div><div class="cmet">cliques no link · 75 mil views somadas</div></div>
+          <div class="cc"><div class="cname">Visoflex</div><div class="cseg">Portas industriais B2B · IG+LinkedIn</div><div class="cnum">+218%</div><div class="cmet">views (43,6 mil) · 96% orgânico · decisores B2B</div></div>
+          <div class="cc"><div class="cname">JR Moda</div><div class="cseg">Moda masculina premium · IG</div><div class="cnum">1.432</div><div class="cmet">cliques na loja (+33,8%) · +448 seguidores</div></div>
+          <div class="cc"><div class="cname">Rpplass</div><div class="cseg">Cortinas PVC industrial · IG+FB</div><div class="cnum">+541%</div><div class="cmet">views · alcance +654% · 91 cliques p/ orçamento</div></div>
+        </div>
+        <div class="foot"><span class="src">Fonte: dashboards de performance individuais · Junho 2026</span><span style="color:var(--muted);">V4 COLLI &amp; CO</span></div>
+      </div>
+    </section>
+
+    <!-- 5 RESULTADO QUE VIRA VENDA -->
+    <section class="slide bg-red">
+      <div class="pad">
+        <div class="kicker" style="color:#fff;"><span class="bar" style="background:#fff;"></span>A métrica que vende · rotas de venda abertas</div>
+        <div style="display:flex;gap:64px;margin-top:20px;flex:1;align-items:center;">
+          <div style="flex:0 0 460px;">
+            <div style="font-size:150px;font-weight:800;line-height:.85;letter-spacing:-.04em;color:#fff;">+6 mil</div>
+            <div style="font-size:21px;font-weight:600;color:rgba(255,255,255,.9);margin-top:14px;">rotas para venda abertas no mês</div>
+            <div style="margin-top:16px;"><span class="delta up ondk" style="font-size:16px;">cliques no link somados na carteira</span></div>
+          </div>
+          <div style="flex:1;">
+            <h2 class="title" style="font-size:44px;">Alcance é meio. O fim<br>é gerar contato.</h2>
+            <p style="font-size:20px;margin-top:18px;line-height:1.55;max-width:640px;color:rgba(255,255,255,.92);">
+              Além de views, o trabalho puxou milhares de cliques rumo a loja, orçamento e WhatsApp. Os destaques em conversão do mês:</p>
+            <div style="display:flex;gap:14px;margin-top:26px;">
+              <div class="card" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);flex:1;">
+                <div class="stat" style="font-size:34px;color:#fff;">3,6 mil</div><div style="margin-top:6px;color:rgba(255,255,255,.85);font-weight:600;font-size:13px;">Sigo ERP · cliques no link</div></div>
+              <div class="card" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);flex:1;">
+                <div class="stat" style="font-size:34px;color:#fff;">1.432</div><div style="margin-top:6px;color:rgba(255,255,255,.85);font-weight:600;font-size:13px;">JR Moda · cliques na loja</div></div>
+              <div class="card" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);flex:1;">
+                <div class="stat" style="font-size:34px;color:#fff;">463</div><div style="margin-top:6px;color:rgba(255,255,255,.85);font-weight:600;font-size:13px;">Aquatro · cliques no link</div></div>
+              <div class="card" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);flex:1;">
+                <div class="stat" style="font-size:34px;color:#fff;">+171%</div><div style="margin-top:6px;color:rgba(255,255,255,.85);font-weight:600;font-size:13px;">Visoflex · toques no link B2B</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="foot"><span class="src" style="color:rgba(255,255,255,.75);">Fonte: dashboards · cliques em links / toques externos · Junho 2026 (soma parcial das contas rastreadas)</span><span style="color:rgba(255,255,255,.8);">V4 COLLI &amp; CO · JUNHO 2026</span></div>
+      </div>
+    </section>
+
+    <!-- 6 ESCOPO DO TRABALHO -->
+    <section class="slide bg-light">
+      <div class="pad">
+        <div class="kicker" style="color:var(--red);"><span class="bar"></span>Escopo · o trabalho por trás dos números</div>
+        <h2 class="title" style="font-size:50px;margin-top:14px;">O que sustentou o resultado</h2>
+        <div class="grid3" style="margin-top:30px;flex:1;align-content:center;">
+          <div class="card on-light" style="padding:30px;">
+            <div class="stat" style="font-size:44px;color:var(--red);">9</div>
+            <div style="font-weight:800;font-size:19px;margin-top:8px;">Calendários editoriais</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">Um por cliente, com pilares de conteúdo, briefing de cada post e roteiros de Reels — planejados dentro da estratégia de cada marca.</div>
+          </div>
+          <div class="card on-light" style="padding:30px;">
+            <div class="stat" style="font-size:44px;color:var(--red);">9</div>
+            <div style="font-weight:800;font-size:19px;margin-top:8px;">Dashboards de performance</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">Relatório mensal de junho para cada conta, com leitura de dados, diagnóstico honesto e direcionamento — no padrão visual V4.</div>
+          </div>
+          <div class="card on-light" style="padding:30px;">
+            <div class="stat" style="font-size:44px;color:var(--red);">3</div>
+            <div style="font-weight:800;font-size:19px;margin-top:8px;">Canais operados</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">Instagram como base, Facebook como amplificação (iMobile, Aquatro, Rpplass) e LinkedIn para autoridade B2B (Visoflex).</div>
+          </div>
+        </div>
+        <p style="font-size:18px;color:var(--ink);max-width:1120px;font-weight:500;line-height:1.5;">
+          Cada número deste panorama nasce de um processo: pesquisa da marca, linha editorial, produção de pauta, acompanhamento de publicação e análise de resultado — repetido, todo mês, para as nove contas.</p>
+        <div class="foot"><span class="src">Fonte: workspace de social media · V4 Colli &amp; Co · Junho 2026</span><span style="color:var(--muted);">V4 COLLI &amp; CO · JUNHO 2026</span></div>
+      </div>
+    </section>
+
+    <!-- 7 LEITURA + FOCO JULHO -->
+    <section class="slide bg-dark">
+      <div class="pad">
+        <div class="kicker" style="color:#fff;"><span class="bar"></span>Leitura do mês · foco de julho</div>
+        <h2 class="title" style="font-size:52px;margin-top:16px;">Junho entregou alcance. Julho é converter.</h2>
+        <p style="font-size:20px;color:var(--muted-dark);margin-top:16px;max-width:1120px;line-height:1.55;">
+          O padrão se repete nas nove contas: o conteúdo alcançou muita gente — boa parte no orgânico. O próximo passo, comum a toda a carteira, é transformar esse alcance em seguidor e em contato comercial. Três prioridades para julho:</p>
+        <div class="grid3" style="margin-top:30px;">
+          <div class="card on-dark">
+            <div style="font-weight:800;font-size:19px;color:#fff;">Converter alcance em seguidor</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">Milhões viram, poucos seguiram. CTAs de seguir e conteúdo de fixação para reter quem chega de fora da base.</div>
+          </div>
+          <div class="card on-dark">
+            <div style="font-weight:800;font-size:19px;color:#fff;">Escalar o que já funciona</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">O orgânico provou tração em várias contas. Impulsionar com verba os conteúdos campeões multiplica sem inventar.</div>
+          </div>
+          <div class="card on-dark">
+            <div style="font-weight:800;font-size:19px;color:#fff;">Aprofundar conteúdo de venda</div>
+            <div class="cap" style="margin-top:8px;font-size:15px;">Reforçar CTAs de loja, orçamento e autoridade B2B — as métricas de clique são as que mais conversam com faturamento.</div>
+          </div>
+        </div>
+        <p style="font-size:19px;color:#fff;margin-top:30px;max-width:1120px;font-weight:600;">
+          Carteira saudável, crescendo no orgânico e com nove relatórios entregues no prazo. O foco de julho é fazer o alcance de junho virar base própria e pipeline comercial.</p>
+        <div class="foot"><span class="src" style="color:var(--muted-dark);">Fonte: consolidação dos dashboards de junho · V4 Colli &amp; Co</span><span style="color:var(--muted-dark);">EMILLY MIRANDA · SOCIAL MEDIA</span></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="nav">
+  <div class="nav-btn" id="prev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></div>
+  <div id="dots"></div>
+  <div id="counter">1 / 7</div>
+  <div class="nav-btn" id="next"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></div>
+</div>
+
+<script>
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var total=slides.length,i=0;
+  var deck=document.getElementById('deck'),dotsBox=document.getElementById('dots');
+  slides.forEach(function(_,k){var d=document.createElement('div');d.className='dot'+(k===0?' on':'');d.onclick=function(){go(k)};dotsBox.appendChild(d);});
+  var dots=[].slice.call(document.querySelectorAll('.dot'));
+  function render(){slides.forEach(function(s,k){s.classList.toggle('active',k===i);});dots.forEach(function(d,k){d.classList.toggle('on',k===i);});document.getElementById('counter').textContent=(i+1)+' / '+total;document.getElementById('progress').style.width=((i+1)/total*100)+'%';}
+  function go(n){i=Math.max(0,Math.min(total-1,n));render();}
+  document.getElementById('next').onclick=function(){go(i+1)};
+  document.getElementById('prev').onclick=function(){go(i-1)};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
+  function fit(){var vw=(window.visualViewport&&window.visualViewport.width)||window.innerWidth;var vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;var s=Math.min((vw-16)/1600,(vh-16)/900);s=Math.min(s,1);deck.style.transform='translate(-50%,-50%) scale('+s+')';}
+  window.addEventListener('resize',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
+  fit();render();
+  if(location.search.indexOf('print')>-1){document.body.classList.add('print');}
+</script>
+</body>
+</html>
